@@ -1,0 +1,39 @@
+# CrumbCompass E2E Tests - Python Dependencies
+
+# Testing Framework
+pytest==8.3.4
+pytest-asyncio==0.25.2
+pytest-cov==6.0.0
+pytest-xdist==3.6.1  # Parallel test execution
+pytest-timeout==2.3.1
+pytest-mock==3.14.0
+
+# HTTP Client for API testing
+httpx==0.28.1
+
+# Database
+psycopg2-binary==2.9.10
+sqlalchemy==2.0.36
+
+# Supabase Client
+supabase==2.12.2
+
+# Data Validation
+pydantic==2.10.6
+pydantic-settings==2.7.0
+
+# Load Testing
+locust==2.32.4
+
+# Utilities
+python-dotenv==1.0.1
+faker==33.1.0  # Generate realistic test data
+
+# Performance Monitoring
+pytest-benchmark==5.1.0
+
+# Code Coverage
+coverage[toml]==7.6.10
+
+# Reporting
+pytest-html==4.1.1

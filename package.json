@@ -1,0 +1,31 @@
+{
+  "name": "crumbcompass-e2e-tests",
+  "version": "1.0.0",
+  "description": "End-to-end integration tests for CrumbCompass platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:ui": "playwright test",
+    "test:ui:headed": "playwright test --headed",
+    "test:ui:debug": "playwright test --debug",
+    "test:ui:report": "playwright show-report",
+    "test:all": "npm run test:ui && pytest tests/",
+    "install:browsers": "playwright install"
+  },
+  "keywords": [
+    "testing",
+    "e2e",
+    "integration",
+    "crumbcompass"
+  ],
+  "author": "CrumbCompass Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "dotenv": "^16.4.7"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}
