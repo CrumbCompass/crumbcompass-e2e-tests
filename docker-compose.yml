@@ -1,0 +1,89 @@
+version: '3.8'
+
+# E2E Tests docker-compose
+# Runs integration tests against backend and frontend services
+
+services:
+  # ============================================
+  # E2E Test Runner Service
+  # ============================================
+  e2e-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crumbcompass-e2e-tests
+    environment:
+      # Backend Configuration
+      BACKEND_URL: http://backend:8000
+      BACKEND_API_URL: http://backend:8000/api/v1
+
+      # Frontend Configuration
+      FRONTEND_URL: http://frontend:5173
+
+      # Supabase Configuration (for test user creation)
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+
+      # Test Database (should be separate from production!)
+      DATABASE_URL: ${DATABASE_URL}
+
+      # Test User Credentials
+      TEST_USER_EMAIL: ${TEST_USER_EMAIL:-testuser@crumbcompass.com}
+      TEST_USER_PASSWORD: ${TEST_USER_PASSWORD:-TestPassword123!}
+      TEST_USER_USERNAME: ${TEST_USER_USERNAME:-testuser}
+
+      TEST_ADMIN_EMAIL: ${TEST_ADMIN_EMAIL:-testadmin@crumbcompass.com}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-AdminPassword123!}
+      TEST_ADMIN_USERNAME: ${TEST_ADMIN_USERNAME:-testadmin}
+
+      # Test Configuration
+      SERVICE_STARTUP_TIMEOUT: 60
+      DATABASE_TIMEOUT: 10
+      TEST_WORKERS: 4
+
+      # Performance Targets
+      PERF_TARGET_LIST_ENDPOINTS: 200
+      PERF_TARGET_DETAIL_ENDPOINTS: 100
+      PERF_TARGET_WRITE_ENDPOINTS: 300
+
+      # Logging
+      LOG_LEVEL: INFO
+      REPORT_DIR: /app/reports
+
+      # CI/CD Mode
+      CI_MODE: ${CI_MODE:-false}
+
+    volumes:
+      # Mount source for development
+      - ./tests:/app/tests
+      - ./utils:/app/utils
+      # Mount reports directory to persist results
+      - ./reports:/app/reports
+
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+
+    networks:
+      - crumbcompass-network
+
+    # Don't restart - tests should run once and exit
+    restart: "no"
+
+    # Override entrypoint for different test modes
+    # Example: docker-compose run e2e-tests pytest tests/api/ -v
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["./scripts/run-all-tests.sh"]
+
+# ============================================
+# External Services (defined in root compose)
+# ============================================
+# This compose file expects backend and frontend to be running
+# Use the root docker-compose.yml to start everything together
+
+networks:
+  crumbcompass-network:
+    external: true
