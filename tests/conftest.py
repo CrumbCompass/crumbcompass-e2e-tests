@@ -205,16 +205,13 @@ async def admin_user_token(
 
 @pytest.fixture
 def sample_bakery_data() -> dict:
-    """Sample data for creating a bakery"""
+    """Sample data for creating a bakery (matches BakeryCreate schema)"""
     return {
         "name": "Test Bakery E2E",
-        "address": "123 Test Street, Copenhagen",
-        "city": "Copenhagen",
-        "postal_code": "1000",
-        "phone": "+4512345678",
-        "website": "https://test-bakery.example.com",
-        "description": "A test bakery created during E2E testing",
-        "opening_hours": "Mon-Fri: 7:00-18:00, Sat: 8:00-16:00",
+        "zipCode": "1000",
+        "streetName": "Test Street",
+        "streetNumber": "123",
+        "websiteUrl": "https://test-bakery.example.com",
     }
 
 
