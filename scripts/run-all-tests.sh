@@ -93,7 +93,7 @@ BACKEND_URL="${BACKEND_URL:-http://localhost:8000}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:5173}"
 
 # Check backend
-if curl -s -f -o /dev/null "$BACKEND_URL/docs"; then
+if curl -s -f -o /dev/null "$BACKEND_URL/api/v1/docs"; then
     echo -e "${GREEN}✅ Backend API is running at $BACKEND_URL${NC}"
 else
     echo -e "${RED}❌ Backend API is NOT running at $BACKEND_URL${NC}"

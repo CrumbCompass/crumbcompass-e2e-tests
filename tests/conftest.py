@@ -4,7 +4,6 @@ Pytest configuration and shared fixtures for CrumbCompass E2E tests
 This file contains fixtures that are automatically available to all test files.
 """
 
-import asyncio
 import os
 from typing import AsyncGenerator, Generator
 
@@ -69,10 +68,10 @@ def supabase_key() -> str:
 # HTTP Client Fixtures
 # ============================================
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 async def api_client(backend_url: str) -> AsyncGenerator[httpx.AsyncClient, None]:
     """
-    Async HTTP client for API testing
+    Async HTTP client for API testing (function-scoped, fresh per test)
 
     Usage:
         async def test_something(api_client):
@@ -89,26 +88,32 @@ async def api_client(backend_url: str) -> AsyncGenerator[httpx.AsyncClient, None
 
 @pytest.fixture
 async def authenticated_client(
-    api_client: httpx.AsyncClient,
+    backend_url: str,
     test_user_token: str
-) -> httpx.AsyncClient:
+) -> AsyncGenerator[httpx.AsyncClient, None]:
     """HTTP client with authentication headers for test user"""
-    api_client.headers.update({
-        "Authorization": f"Bearer {test_user_token}"
-    })
-    return api_client
+    async with httpx.AsyncClient(
+        base_url=backend_url,
+        timeout=30.0,
+        follow_redirects=True,
+        headers={"Authorization": f"Bearer {test_user_token}"}
+    ) as client:
+        yield client
 
 
 @pytest.fixture
 async def admin_client(
-    api_client: httpx.AsyncClient,
+    backend_url: str,
     admin_user_token: str
-) -> httpx.AsyncClient:
+) -> AsyncGenerator[httpx.AsyncClient, None]:
     """HTTP client with authentication headers for admin user"""
-    api_client.headers.update({
-        "Authorization": f"Bearer {admin_user_token}"
-    })
-    return api_client
+    async with httpx.AsyncClient(
+        base_url=backend_url,
+        timeout=30.0,
+        follow_redirects=True,
+        headers={"Authorization": f"Bearer {admin_user_token}"}
+    ) as client:
+        yield client
 
 
 # ============================================
@@ -135,64 +140,61 @@ def admin_user_credentials() -> dict:
     }
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 async def test_user_token(
-    api_client: httpx.AsyncClient,
+    backend_url: str,
     test_user_credentials: dict
 ) -> str:
     """
-    Get JWT token for test user (creates user if doesn't exist)
-
-    This fixture:
-    1. Tries to login with test user credentials
-    2. If login fails (404), creates the user
-    3. Returns the JWT access token
+    Get JWT token for test user (creates user if doesn't exist).
+    Function-scoped to avoid cross-loop issues with Python 3.14.
     """
-    # Try to login first
-    login_response = await api_client.post("/auth/login", json={
-        "email": test_user_credentials["email"],
-        "password": test_user_credentials["password"]
-    })
-
-    if login_response.status_code == 200:
-        return login_response.json()["access_token"]
-
-    # User doesn't exist, create it
-    register_response = await api_client.post("/auth/register", json={
-        "email": test_user_credentials["email"],
-        "password": test_user_credentials["password"],
-        "username": test_user_credentials["username"]
-    })
-
-    if register_response.status_code in [200, 201]:
-        # Login to get token
-        login_response = await api_client.post("/auth/login", json={
+    async with httpx.AsyncClient(base_url=backend_url, timeout=30.0) as client:
+        # Try to login first
+        login_response = await client.post("/auth/login", json={
             "email": test_user_credentials["email"],
             "password": test_user_credentials["password"]
         })
-        return login_response.json()["access_token"]
 
-    pytest.fail(f"Failed to create test user: {register_response.text}")
+        if login_response.status_code == 200:
+            return login_response.json()["access_token"]
+
+        # User doesn't exist or mismatched state, try to create it
+        register_response = await client.post("/auth/register", json={
+            "email": test_user_credentials["email"],
+            "password": test_user_credentials["password"],
+            "username": test_user_credentials["username"]
+        })
+
+        if register_response.status_code in [200, 201, 409]:
+            # 409 = already exists in Supabase, login should still work
+            login_response = await client.post("/auth/login", json={
+                "email": test_user_credentials["email"],
+                "password": test_user_credentials["password"]
+            })
+            if login_response.status_code == 200:
+                return login_response.json()["access_token"]
+
+    pytest.fail(f"Failed to create/login test user: {register_response.text}")
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 async def admin_user_token(
-    api_client: httpx.AsyncClient,
+    backend_url: str,
     admin_user_credentials: dict
 ) -> str:
     """
-    Get JWT token for admin user
-
-    Note: Admin users typically must be created manually in Supabase
-    or through a database script, not via API registration.
+    Get JWT token for admin user.
+    Note: Admin users must be created manually in Supabase.
     """
-    login_response = await api_client.post("/auth/login", json={
-        "email": admin_user_credentials["email"],
-        "password": admin_user_credentials["password"]
-    })
+    async with httpx.AsyncClient(base_url=backend_url, timeout=30.0) as client:
+        login_response = await client.post("/auth/login", json={
+            "email": admin_user_credentials["email"],
+            "password": admin_user_credentials["password"]
+        })
 
-    if login_response.status_code == 200:
-        return login_response.json()["access_token"]
+        if login_response.status_code == 200:
+            return login_response.json()["access_token"]
 
     pytest.skip(f"Admin user not found. Create manually in Supabase: {admin_user_credentials['email']}")
 
@@ -242,32 +244,13 @@ def sample_product_data() -> dict:
 # ============================================
 
 @pytest.fixture(autouse=True)
-async def cleanup_test_data(api_client: httpx.AsyncClient):
+async def cleanup_test_data():
     """
-    Automatically clean up test data after each test
-
-    This fixture runs before and after each test.
-    Use it to ensure tests don't leave orphaned data.
+    Automatically clean up test data after each test.
     """
-    # Setup (runs before test)
     yield
-
-    # Teardown (runs after test)
     # Add cleanup logic here if needed
-    # For example: delete test bakeries, reviews, etc.
     pass
-
-
-# ============================================
-# Event Loop Configuration (for async tests)
-# ============================================
-
-@pytest.fixture(scope="session")
-def event_loop():
-    """Create an instance of the default event loop for the test session."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 
 # ============================================
