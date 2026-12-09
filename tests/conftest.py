@@ -57,11 +57,8 @@ def supabase_url() -> str:
 
 @pytest.fixture(scope="session")
 def supabase_key() -> str:
-    """Get the Supabase publishable key (sb_publishable_...) from environment.
-
-    SUPABASE_ANON_KEY is still read as a fallback for older .env files.
-    """
-    key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    """Get the Supabase publishable key (sb_publishable_...) from environment."""
+    key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
     if not key:
         pytest.skip("SUPABASE_PUBLISHABLE_KEY not configured")
     return key
