@@ -16,7 +16,7 @@ DATABASE_URL=sqlite:///./local.db python -m scripts.seed_local    # fresh local 
 DATABASE_URL=sqlite:///./local.db uvicorn app.main:app --port 8000
 ```
 
-Then check this repo's `.env`: `BACKEND_URL` / `FRONTEND_URL` must be `localhost`, and its `SUPABASE_*` keys must belong to a test project. If you can't confirm that, stop and ask a human.
+Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_URL` must be `localhost`, and its `SUPABASE_*` keys must belong to a test project. Don't read `.env` yourself (the guard hook blocks it; it holds secrets).
 
 ## Commands
 
