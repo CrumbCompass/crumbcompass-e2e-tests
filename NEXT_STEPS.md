@@ -16,7 +16,7 @@ nano .env
 
 Required variables:
 - `SUPABASE_URL` - From Supabase dashboard
-- `SUPABASE_ANON_KEY` - From Supabase dashboard
+- `SUPABASE_PUBLISHABLE_KEY` - From Supabase dashboard (Settings → API Keys, `sb_publishable_...`)
 - `DATABASE_URL` - PostgreSQL connection string
 
 ## 2. Install Dependencies

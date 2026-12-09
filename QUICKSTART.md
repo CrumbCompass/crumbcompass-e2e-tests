@@ -26,7 +26,7 @@ nano .env  # or use your favorite editor
 **Important**: Set these values in `.env`:
 - `BACKEND_URL` and `BACKEND_API_URL`
 - `FRONTEND_URL`
-- `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+- `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`
 - `DATABASE_URL`
 
 ## Step 2: Install Dependencies

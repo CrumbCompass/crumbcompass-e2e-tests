@@ -22,8 +22,7 @@ services:
 
       # Supabase Configuration (for test user creation)
       SUPABASE_URL: ${SUPABASE_URL}
-      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
-      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
 
       # Test Database (should be separate from production!)
       DATABASE_URL: ${DATABASE_URL}

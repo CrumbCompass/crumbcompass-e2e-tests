@@ -107,8 +107,7 @@ FRONTEND_URL=http://frontend:5173
 
 # Supabase (for test user creation)
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 
 # Test Database (separate from production!)
 DATABASE_URL=postgresql://...
@@ -280,7 +279,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         ports:
           - 8000:8000
 
