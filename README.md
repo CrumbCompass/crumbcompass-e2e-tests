@@ -77,8 +77,7 @@ FRONTEND_URL=http://localhost:5173
 
 # Supabase Test Environment
 SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 
 # Test User Credentials (created automatically in test DB)
 TEST_USER_EMAIL=test@crumbcompass.com
