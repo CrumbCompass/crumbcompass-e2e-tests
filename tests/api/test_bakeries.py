@@ -36,6 +36,7 @@ async def test_list_bakeries_public_access(api_client: httpx.AsyncClient):
 
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_list_bakeries_with_pagination(api_client: httpx.AsyncClient):
     """Test pagination parameters work correctly"""
     page1 = await api_client.get("/bakeries/?skip=0&limit=5")
@@ -55,6 +56,7 @@ async def test_list_bakeries_with_pagination(api_client: httpx.AsyncClient):
 
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_get_bakery_details_public_access(api_client: httpx.AsyncClient):
     """Test that anyone can view bakery details without authentication"""
     list_response = await api_client.get("/bakeries/")
@@ -75,6 +77,7 @@ async def test_get_bakery_details_public_access(api_client: httpx.AsyncClient):
 
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_get_nonexistent_bakery(api_client: httpx.AsyncClient):
     """Test that requesting non-existent bakery returns 404"""
     response = await api_client.get("/bakeries/99999999")
@@ -100,6 +103,7 @@ async def test_list_bakeries_performance(
 # ============================================
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_search_bakeries_by_name(api_client: httpx.AsyncClient):
     """Test searching bakeries by name"""
     all_bakeries = await api_client.get("/bakeries/")
@@ -119,6 +123,7 @@ async def test_search_bakeries_by_name(api_client: httpx.AsyncClient):
 
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_filter_bakeries_by_city(api_client: httpx.AsyncClient):
     """Test filtering bakeries by city"""
     response = await api_client.get("/bakeries/?city=Copenhagen")
@@ -133,6 +138,7 @@ async def test_filter_bakeries_by_city(api_client: httpx.AsyncClient):
 # ============================================
 
 @pytest.mark.asyncio
+@pytest.mark.smoke
 async def test_create_bakery_requires_authentication(
     api_client: httpx.AsyncClient,
     sample_bakery_data: dict
