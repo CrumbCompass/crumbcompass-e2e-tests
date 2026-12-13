@@ -41,4 +41,4 @@ Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_UR
 ## Pitfalls
 
 - Fixtures and sample data must match the backend's current schemas (`../crumbcompass-backend/app/schemas/`). When a test fails on a 422, check the schema before the test.
-- Not in CI yet (STATUS task I-3), so these only run when someone runs them.
+- CI (`.github/workflows/e2e.yml`, STATUS I-3) runs two things on every PR, on `master` and daily: read-only `pytest -m smoke` against the staging API, and `pytest tests/api -m "not auth"` against a SQLite-seeded backend checked out from `crumbcompass-backend` (needs the `E2E_REPO_TOKEN` secret). Only mark a test `smoke` if it never writes: smoke runs against staging. Auth and UI tests are not in CI yet (they need a Supabase test project, H-8).
