@@ -1,0 +1,98 @@
+name: E2E
+
+# Two jobs (STATUS I-3):
+# - staging smoke: read-only API checks (pytest -m smoke) against the staging
+#   backend on Render. They only GET, or POST without a token and expect 401,
+#   so they never write to the staging database.
+# - local stack: checks out crumbcompass-backend at main, seeds a throwaway
+#   SQLite database, starts the API and runs every API test that doesn't need
+#   Supabase Auth. Needs the E2E_REPO_TOKEN secret (read access to the backend
+#   repo); without it the job is skipped with a notice.
+# Auth and Playwright UI tests need a Supabase test project (H-8) and are not run yet.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "30 5 * * *" # daily 05:30 UTC, so a broken staging shows up without a PR
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-smoke:
+    name: staging smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BACKEND_API_URL: https://crumbcompass-api-staging.onrender.com/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Render's free plan sleeps when idle; the first request can take ~1 minute.
+      - name: wake staging
+        run: |
+          for i in $(seq 1 12); do
+            curl -fsS --max-time 20 https://crumbcompass-api-staging.onrender.com/health && exit 0
+            sleep 10
+          done
+          exit 1
+      - run: pytest tests/api -m smoke --no-cov -o log_cli=false
+
+  local-stack:
+    name: api tests on local stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_TOKEN: ${{ secrets.E2E_REPO_TOKEN != '' }}
+      BACKEND_API_URL: http://localhost:8000/api/v1
+    steps:
+      - name: check token
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::E2E_REPO_TOKEN is not set, so the local-stack job is skipped. See crumbcompass-docs CI.md."
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: CrumbCompass/crumbcompass-backend
+          ref: main
+          path: backend
+          token: ${{ secrets.E2E_REPO_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: env.HAS_TOKEN == 'true'
+        with:
+          python-version: "3.11"
+      - name: start backend on SQLite
+        if: env.HAS_TOKEN == 'true'
+        working-directory: backend
+        env:
+          # A throwaway file in the runner, never Supabase. No SUPABASE_* vars, so auth answers 503.
+          DATABASE_URL: sqlite:///./e2e.db
+        run: |
+          # Own venv: the backend and the tests pin different pytest versions.
+          python -m venv /tmp/backend-venv
+          /tmp/backend-venv/bin/pip install -r requirements.txt
+          /tmp/backend-venv/bin/python -m scripts.seed_local
+          nohup /tmp/backend-venv/bin/uvicorn app.main:app --port 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && exit 0; sleep 1; done
+          cat ../backend.log; exit 1
+      - name: run API tests
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          pip install -r requirements.txt
+          pytest tests/api -m "not auth" --no-cov -o log_cli=false
+      - name: backend log
+        if: failure() && env.HAS_TOKEN == 'true'
+        run: cat backend.log
