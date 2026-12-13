@@ -184,25 +184,25 @@ Tests use a combination of:
 
 ### Database Isolation
 
-Each test run:
-1. Uses a separate test database (`crumbcompass_test`)
-2. Runs migrations to ensure schema is current
-3. Seeds initial test data
-4. Cleans up after tests complete
+The tests sign up users and create bakeries, reviews and products, and nothing cleans them up (`cleanup_test_data` in `tests/conftest.py` is empty). Whatever database the backend under test uses keeps that data, so:
 
-**Never run tests against production database!**
+1. Start the backend against a throwaway SQLite database, never its real `.env`:
+   `DATABASE_URL=sqlite:///./local.db python -m scripts.seed_local`, then
+   `DATABASE_URL=sqlite:///./local.db uvicorn app.main:app --port 8000` (in `crumbcompass-backend`).
+2. Point `BACKEND_URL` / `FRONTEND_URL` in `.env` at `localhost`.
+
+**Never run tests against the production database!**
 
 ## CI/CD Integration
 
-This repository integrates with GitHub Actions to run tests automatically:
+[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs on every PR, on pushes to `master`, daily at 05:30 UTC, and by hand:
 
-- **On Pull Request**: Run full test suite
-- **On Merge to Main**: Run tests + deploy if passing
-- **Nightly**: Run extended performance tests
+| Job | What it runs |
+|---|---|
+| `staging smoke` | `pytest -m smoke`: read-only API checks against the staging backend on Render. Only mark a test `smoke` if it never writes. |
+| `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. Needs the `E2E_REPO_TOKEN` secret; skipped with a notice until it is added ([setup](https://github.com/CrumbCompass/crumbcompass-docs/blob/master/CI.md#what-a-human-sets-up-in-github)). |
 
-### GitHub Actions Workflow
-
-See [`.github/workflows/test.yml`](.github/workflows/test.yml) for configuration.
+Auth and Playwright UI tests are not in CI yet: they need a Supabase test project (STATUS H-8).
 
 ## Writing New Tests
 
