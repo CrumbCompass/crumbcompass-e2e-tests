@@ -195,12 +195,12 @@ The tests sign up users and create bakeries, reviews and products, and nothing c
 
 ## CI/CD Integration
 
-[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs on every PR, on pushes to `master`, daily at 05:30 UTC, and by hand:
+[`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs on every PR, on pushes to `main`, daily at 05:30 UTC, and by hand:
 
 | Job | What it runs |
 |---|---|
 | `staging smoke` | `pytest -m smoke`: read-only API checks against the staging backend on Render. Only mark a test `smoke` if it never writes. |
-| `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. Needs the `E2E_REPO_TOKEN` secret; skipped with a notice until it is added ([setup](https://github.com/CrumbCompass/crumbcompass-docs/blob/master/CI.md#what-a-human-sets-up-in-github)). |
+| `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. Needs the `E2E_REPO_TOKEN` secret; skipped with a notice until it is added ([setup](https://github.com/CrumbCompass/crumbcompass-docs/blob/main/CI.md#what-a-human-sets-up-in-github)). |
 
 Auth and Playwright UI tests are not in CI yet: they need a Supabase test project (STATUS H-8).
 
