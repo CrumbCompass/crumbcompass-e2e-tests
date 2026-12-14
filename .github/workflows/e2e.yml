@@ -6,8 +6,7 @@ name: E2E
 #   so they never write to the staging database.
 # - local stack: checks out crumbcompass-backend at main, seeds a throwaway
 #   SQLite database, starts the API and runs every API test that doesn't need
-#   Supabase Auth. Needs the E2E_REPO_TOKEN secret (read access to the backend
-#   repo); without it the job is skipped with a notice.
+#   Supabase Auth. The backend repo is public, so no token is needed.
 # Auth and Playwright UI tests need a Supabase test project (H-8) and are not run yet.
 
 on:
@@ -54,28 +53,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      HAS_TOKEN: ${{ secrets.E2E_REPO_TOKEN != '' }}
       BACKEND_API_URL: http://localhost:8000/api/v1
     steps:
-      - name: check token
-        if: env.HAS_TOKEN != 'true'
-        run: echo "::notice::E2E_REPO_TOKEN is not set, so the local-stack job is skipped. See crumbcompass-docs CI.md."
       - uses: actions/checkout@v7
-        if: env.HAS_TOKEN == 'true'
       - uses: actions/checkout@v7
-        if: env.HAS_TOKEN == 'true'
         with:
           repository: CrumbCompass/crumbcompass-backend
           ref: main
           path: backend
-          token: ${{ secrets.E2E_REPO_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-python@v7
-        if: env.HAS_TOKEN == 'true'
         with:
           python-version: "3.11"
       - name: start backend on SQLite
-        if: env.HAS_TOKEN == 'true'
         working-directory: backend
         env:
           # A throwaway file in the runner, never Supabase. No SUPABASE_* vars, so auth answers 503.
@@ -89,10 +79,9 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && exit 0; sleep 1; done
           cat ../backend.log; exit 1
       - name: run API tests
-        if: env.HAS_TOKEN == 'true'
         run: |
           pip install -r requirements.txt
           pytest tests/api -m "not auth" --no-cov -o log_cli=false
       - name: backend log
-        if: failure() && env.HAS_TOKEN == 'true'
+        if: failure()
         run: cat backend.log
