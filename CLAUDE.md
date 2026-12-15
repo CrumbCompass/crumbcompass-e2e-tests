@@ -13,8 +13,10 @@ Before any run, start the backend against SQLite, not its real `.env`:
 ```bash
 cd ../crumbcompass-backend
 DATABASE_URL=sqlite:///./local.db python -m scripts.seed_local    # fresh local data
-DATABASE_URL=sqlite:///./local.db uvicorn app.main:app --port 8000
+DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false uvicorn app.main:app --port 8000
 ```
+
+`RATE_LIMIT_ENABLED=false` switches off the backend's rate limits: the tests sign up, log in and post reviews far faster than a person would, and would get 429s.
 
 Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_URL` must be `localhost`, and its `SUPABASE_*` keys must belong to a test project. Don't read `.env` yourself (the guard hook blocks it; it holds secrets).
 
