@@ -70,6 +70,9 @@ jobs:
         env:
           # A throwaway file in the runner, never Supabase. No SUPABASE_* vars, so auth answers 503.
           DATABASE_URL: sqlite:///./e2e.db
+          # Every test runs from one IP and one user, far faster than a person:
+          # the backend's rate limits (backend app/core/rate_limit.py) would answer 429.
+          RATE_LIMIT_ENABLED: "false"
         run: |
           # Own venv: the backend and the tests pin different pytest versions.
           python -m venv /tmp/backend-venv

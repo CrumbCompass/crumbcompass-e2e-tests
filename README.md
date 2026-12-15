@@ -188,7 +188,7 @@ The tests sign up users and create bakeries, reviews and products, and nothing c
 
 1. Start the backend against a throwaway SQLite database, never its real `.env`:
    `DATABASE_URL=sqlite:///./local.db python -m scripts.seed_local`, then
-   `DATABASE_URL=sqlite:///./local.db uvicorn app.main:app --port 8000` (in `crumbcompass-backend`).
+   `DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false uvicorn app.main:app --port 8000` (in `crumbcompass-backend`; the flag switches off its rate limits, which the tests would hit).
 2. Point `BACKEND_URL` / `FRONTEND_URL` in `.env` at `localhost`.
 
 **Never run tests against the production database!**
@@ -271,7 +271,7 @@ lsof -ti:8000 | xargs kill -9
 # Start backend manually
 cd ../crumbcompass-backend
 source venv/bin/activate
-uvicorn app.main:app --reload --port 8000
+RATE_LIMIT_ENABLED=false uvicorn app.main:app --reload --port 8000
 ```
 
 ### Frontend Not Starting
