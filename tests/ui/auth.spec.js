@@ -40,7 +40,7 @@ async function fillSignUp(page, { username, email, password, confirm = password 
 
 test.describe('sign up', () => {
   test('a new account is logged in straight away', async ({ page }) => {
-    const id = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const id = crypto.randomUUID().slice(0, 8);
     await fillSignUp(page, {
       username: `e2e${id}`,
       email: `e2e-${id}@example.com`,
