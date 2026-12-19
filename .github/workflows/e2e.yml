@@ -9,7 +9,8 @@ name: E2E
 #   Supabase Auth. The backend repo is public, so no token is needed.
 # - auth + ui: the same SQLite backend, but logged in through a throwaway
 #   Supabase Auth that the Supabase CLI starts in Docker on the runner
-#   (database, auth and gateway only). It runs the auth API tests and the
+#   (database, auth, gateway, mail catcher). It runs the auth API tests
+#   (sign-up, login, refresh, change password, email change) and the
 #   Playwright login/sign-up tests against the web dev server. No Supabase
 #   project and no secret: the local stack prints its own keys, and both
 #   disappear with the runner.
@@ -124,10 +125,11 @@ jobs:
           node-version: 22
       - name: start local Supabase Auth
         run: |
-          # Only the database, auth and the API gateway; the rest isn't used.
+          # The database, auth, the API gateway and Mailpit (catches the confirmation
+          # mails the email-change test opens, on :54324); the rest isn't used.
           mkdir -p /tmp/supabase && cd /tmp/supabase
           npx --yes "$SUPABASE_CLI" init --yes
-          npx --yes "$SUPABASE_CLI" start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes "$SUPABASE_CLI" start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           npx --yes "$SUPABASE_CLI" status -o json > status.json
           # The local stack's own throwaway keys, for the backend step below.
           python3 -c "import json; s = json.load(open('status.json')); print('SUPABASE_URL=' + s['API_URL']); print('SUPABASE_KEY=' + s['PUBLISHABLE_KEY']); print('SUPABASE_SECRET_KEY=' + s['SECRET_KEY'])" >> "$GITHUB_ENV"

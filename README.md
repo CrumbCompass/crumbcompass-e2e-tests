@@ -201,7 +201,7 @@ The tests sign up users and create bakeries, reviews and products, and nothing c
 |---|---|
 | `staging smoke` | `pytest -m smoke`: read-only API checks against the staging backend on Render. Only mark a test `smoke` if it never writes. |
 | `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. |
-| `auth and ui tests on local stack` | Starts a throwaway Supabase (database, auth, gateway) in Docker with the Supabase CLI, points the SQLite backend's auth at it, creates `testuser` and `testadmin` through the API, then runs `pytest tests/api -m auth` and the Playwright specs (Chromium) against `crumbcompass-web` (`main`) on the Vite dev server. No Supabase project or secret: the local stack makes its own keys. |
+| `auth and ui tests on local stack` | Starts a throwaway Supabase (database, auth, gateway, Mailpit mail catcher) in Docker with the Supabase CLI, points the SQLite backend's auth at it, creates `testuser` and `testadmin` through the API, then runs `pytest tests/api -m auth` and the Playwright specs (Chromium) against `crumbcompass-web` (`main`) on the Vite dev server. No Supabase project or secret: the local stack makes its own keys. |
 
 ### Auth and UI tests on your machine, without a Supabase project
 
@@ -210,7 +210,7 @@ Needs Docker. The same steps as the `auth and ui tests on local stack` job:
 ```bash
 mkdir -p /tmp/supabase && cd /tmp/supabase
 npx supabase@3.7.0 init --yes
-npx supabase@3.7.0 start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx supabase@3.7.0 start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 npx supabase@3.7.0 status    # prints the local URL, publishable and secret keys
 ```
 
