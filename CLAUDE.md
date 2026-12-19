@@ -18,7 +18,7 @@ DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false uvicorn app.main:app 
 
 `RATE_LIMIT_ENABLED=false` switches off the backend's rate limits: the tests sign up, log in and post reviews far faster than a person would, and would get 429s.
 
-Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_URL` must be `localhost`, and its `SUPABASE_*` keys must belong to a test project. Don't read `.env` yourself (the guard hook blocks it; it holds secrets).
+Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_URL` must be `localhost`, and its `SUPABASE_*` keys must belong to a test project. For auth and UI tests, prefer a throwaway local Supabase (README, "Auth and UI tests on your machine"), as CI does. Don't read `.env` yourself (the guard hook blocks it; it holds secrets).
 
 ## Commands
 
@@ -43,4 +43,4 @@ Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_UR
 ## Pitfalls
 
 - Fixtures and sample data must match the backend's current schemas (`../crumbcompass-backend/app/schemas/`). When a test fails on a 422, check the schema before the test.
-- CI (`.github/workflows/e2e.yml`, STATUS I-3) runs two things on every PR, on `main` and daily: read-only `pytest -m smoke` against the staging API, and `pytest tests/api -m "not auth"` against a SQLite-seeded backend checked out from `crumbcompass-backend`. Only mark a test `smoke` if it never writes: smoke runs against staging. Auth and UI tests are not in CI yet (they need a Supabase test project, H-8).
+- CI (`.github/workflows/e2e.yml`, STATUS I-3) runs three jobs on every PR, on `main` and daily: read-only `pytest -m smoke` against the staging API; `pytest tests/api -m "not auth"` against a SQLite-seeded backend checked out from `crumbcompass-backend`; and the auth API tests plus the Playwright specs (Chromium) against that backend logged in through a throwaway local Supabase (Supabase CLI in Docker) and `crumbcompass-web` on the Vite dev server. Only mark a test `smoke` if it never writes: smoke runs against staging. The UI specs use the site's real labels and roles (`getByLabel('Email:')`, the `Main navigation` links), so a copy change in the web can break them.

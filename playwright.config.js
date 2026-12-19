@@ -49,6 +49,11 @@ export default defineConfig({
 
     /* Maximum time for navigation */
     navigationTimeout: 30000,
+
+    /* A browser that is already installed, instead of Playwright's download (optional). */
+    launchOptions: process.env.PW_CHROMIUM_PATH
+      ? { executablePath: process.env.PW_CHROMIUM_PATH }
+      : {},
   },
 
   /* Global timeout for each test */
@@ -103,13 +108,13 @@ export default defineConfig({
       command: 'cd ../crumbcompass-backend && source venv/bin/activate && uvicorn app.main:app --port 8000',
       port: 8000,
       timeout: 120000,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: true, // CI starts both servers itself
     },
     {
       command: 'cd ../crumbcompass-web && npm run dev',
       port: 5173,
       timeout: 120000,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: true, // CI starts both servers itself
     },
   ],
 });

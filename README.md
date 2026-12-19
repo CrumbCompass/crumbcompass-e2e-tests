@@ -200,9 +200,21 @@ The tests sign up users and create bakeries, reviews and products, and nothing c
 | Job | What it runs |
 |---|---|
 | `staging smoke` | `pytest -m smoke`: read-only API checks against the staging backend on Render. Only mark a test `smoke` if it never writes. |
-| `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. Needs the `E2E_REPO_TOKEN` secret; skipped with a notice until it is added ([setup](https://github.com/CrumbCompass/crumbcompass-docs/blob/main/CI.md#what-a-human-sets-up-in-github)). |
+| `api tests on local stack` | Checks out `crumbcompass-backend` (`main`), seeds SQLite, starts the API and runs `pytest tests/api -m "not auth"`. |
+| `auth and ui tests on local stack` | Starts a throwaway Supabase (database, auth, gateway) in Docker with the Supabase CLI, points the SQLite backend's auth at it, creates `testuser` and `testadmin` through the API, then runs `pytest tests/api -m auth` and the Playwright specs (Chromium) against `crumbcompass-web` (`main`) on the Vite dev server. No Supabase project or secret: the local stack makes its own keys. |
 
-Auth and Playwright UI tests are not in CI yet: they need a Supabase test project (STATUS H-8).
+### Auth and UI tests on your machine, without a Supabase project
+
+Needs Docker. The same steps as the `auth and ui tests on local stack` job:
+
+```bash
+mkdir -p /tmp/supabase && cd /tmp/supabase
+npx supabase@3.7.0 init --yes
+npx supabase@3.7.0 start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx supabase@3.7.0 status    # prints the local URL, publishable and secret keys
+```
+
+Start the backend with `DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false` plus `SUPABASE_URL`, `SUPABASE_KEY` (publishable) and `SUPABASE_SECRET_KEY` (secret) from that output, register `testuser@crumbcompass.com` and `testadmin@crumbcompass.com` (`POST /api/v1/auth/register`), set `is_admin = 1` for the admin in `local.db`, start the web (`npm run dev`), then `pytest tests/api -m auth` and `npx playwright test --project=chromium`. `npx supabase@3.7.0 stop` removes it all. With a Chromium that is already installed, set `PW_CHROMIUM_PATH` to its executable instead of `npx playwright install`.
 
 ## Writing New Tests
 
