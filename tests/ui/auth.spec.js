@@ -73,7 +73,7 @@ test.describe('sign up', () => {
     });
     await page.getByRole('button', { name: /sign up|create/i }).click();
 
-    await expect(page.getByText(/already/i)).toBeVisible();
+    await expect(page.getByText('Email already registered')).toBeVisible();
     await expect(page).toHaveURL(/\/signup$/);
   });
 });
