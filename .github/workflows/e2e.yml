@@ -7,7 +7,12 @@ name: E2E
 # - local stack: checks out crumbcompass-backend at main, seeds a throwaway
 #   SQLite database, starts the API and runs every API test that doesn't need
 #   Supabase Auth. The backend repo is public, so no token is needed.
-# Auth and Playwright UI tests need a Supabase test project (H-8) and are not run yet.
+# - auth + ui: the same SQLite backend, but logged in through a throwaway
+#   Supabase Auth that the Supabase CLI starts in Docker on the runner
+#   (database, auth and gateway only). It runs the auth API tests and the
+#   Playwright login/sign-up tests against the web dev server. No Supabase
+#   project and no secret: the local stack prints its own keys, and both
+#   disappear with the runner.
 
 on:
   pull_request:
@@ -88,3 +93,90 @@ jobs:
       - name: backend log
         if: failure()
         run: cat backend.log
+
+  auth-ui:
+    name: auth and ui tests on local stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BACKEND_API_URL: http://localhost:8000/api/v1
+      FRONTEND_URL: http://localhost:5173
+      SUPABASE_CLI: supabase@3.7.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: CrumbCompass/crumbcompass-backend
+          ref: main
+          path: backend
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: CrumbCompass/crumbcompass-web
+          ref: main
+          path: web
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: start local Supabase Auth
+        run: |
+          # Only the database, auth and the API gateway; the rest isn't used.
+          mkdir -p /tmp/supabase && cd /tmp/supabase
+          npx --yes "$SUPABASE_CLI" init --yes
+          npx --yes "$SUPABASE_CLI" start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes "$SUPABASE_CLI" status -o json > status.json
+          # The local stack's own throwaway keys, for the backend step below.
+          python3 -c "import json; s = json.load(open('status.json')); print('SUPABASE_URL=' + s['API_URL']); print('SUPABASE_KEY=' + s['PUBLISHABLE_KEY']); print('SUPABASE_SECRET_KEY=' + s['SECRET_KEY'])" >> "$GITHUB_ENV"
+      - name: start backend on SQLite
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///./e2e.db
+          RATE_LIMIT_ENABLED: "false"
+        run: |
+          python -m venv /tmp/backend-venv
+          /tmp/backend-venv/bin/pip install -r requirements.txt
+          /tmp/backend-venv/bin/python -m scripts.seed_local
+          nohup /tmp/backend-venv/bin/uvicorn app.main:app --port 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && exit 0; sleep 1; done
+          cat ../backend.log; exit 1
+      - name: create test user and admin
+        run: |
+          register() {
+            curl -fsS -X POST "$BACKEND_API_URL/auth/register" -H 'content-type: application/json' \
+              -d "{\"email\":\"$1\",\"password\":\"$2\",\"username\":\"$3\"}" > /dev/null
+          }
+          register testuser@crumbcompass.com 'TestPassword123!' testuser
+          register testadmin@crumbcompass.com 'AdminPassword123!' testadmin
+          # Admin rights live in the backend's own user table.
+          python3 -c "import sqlite3; c = sqlite3.connect('backend/e2e.db'); c.execute(\"update user set is_admin = 1 where email = 'testadmin@crumbcompass.com'\"); c.commit()"
+      - name: run auth API tests
+        run: |
+          pip install -r requirements.txt
+          pytest tests/api -m auth --no-cov -o log_cli=false
+      - name: start web
+        working-directory: web
+        run: |
+          npm ci
+          nohup npm run dev -- --port 5173 --strictPort > ../web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:5173 && exit 0; sleep 1; done
+          cat ../web.log; exit 1
+      - name: run UI tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --project=chromium --trace off
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: reports/ui
+          retention-days: 7
+      - name: logs
+        if: failure()
+        run: |
+          echo "--- backend"; cat backend.log
+          echo "--- web"; cat web.log || true
