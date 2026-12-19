@@ -201,15 +201,13 @@ async def test_token_refresh(
         pytest.skip("Refresh token not implemented in this endpoint")
 
     # Use refresh token to get new access token
+    # Body {refresh_token} (backend schemas, since backend #3)
     refresh_response = await api_client.post(
         "/auth/refresh",
-        params={"refresh_token": tokens["refresh_token"]}
+        json={"refresh_token": tokens["refresh_token"]}
     )
 
-    if refresh_response.status_code == 501:
-        pytest.skip("Token refresh not implemented (handled by Supabase SDK on frontend)")
-
-    assert refresh_response.status_code == 200, "Token refresh should succeed"
+    assert refresh_response.status_code == 200, f"Token refresh should succeed: {refresh_response.text}"
 
     new_tokens = refresh_response.json()
     assert "access_token" in new_tokens, "Should return new access token"
