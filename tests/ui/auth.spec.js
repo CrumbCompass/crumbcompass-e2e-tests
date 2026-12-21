@@ -12,13 +12,21 @@
 
 import { test, expect } from '@playwright/test';
 
+// Test passwords are never stored in this public repo: set them in the environment.
+const requiredEnv = (name) => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set (see .env.example)`);
+  return value;
+};
+const randomPassword = () => `Aa1!${crypto.randomUUID()}`;
+
 const user = {
   email: process.env.TEST_USER_EMAIL || 'e2e-user@example.com',
-  password: process.env.TEST_USER_PASSWORD || 'REDACTED-test-password',
+  password: requiredEnv('TEST_USER_PASSWORD'),
 };
 const admin = {
   email: process.env.TEST_ADMIN_EMAIL || 'e2e-admin@example.com',
-  password: process.env.TEST_ADMIN_PASSWORD || 'REDACTED-test-password',
+  password: requiredEnv('TEST_ADMIN_PASSWORD'),
 };
 
 const nav = (page) => page.getByRole('navigation', { name: 'Main navigation' });
@@ -44,7 +52,7 @@ test.describe('sign up', () => {
     await fillSignUp(page, {
       username: `e2e${id}`,
       email: `e2e-${id}@example.com`,
-      password: 'REDACTED-test-password',
+      password: randomPassword(),
     });
     await page.getByRole('button', { name: /sign up|create/i }).click();
 
@@ -56,8 +64,8 @@ test.describe('sign up', () => {
     await fillSignUp(page, {
       username: 'mismatch',
       email: 'mismatch@example.com',
-      password: 'REDACTED-test-password',
-      confirm: 'OtherPassword123!',
+      password: randomPassword(),
+      confirm: randomPassword(),
     });
     await page.getByRole('button', { name: /sign up|create/i }).click();
 
@@ -69,7 +77,7 @@ test.describe('sign up', () => {
     await fillSignUp(page, {
       username: `dup${Date.now()}`,
       email: user.email,
-      password: 'REDACTED-test-password',
+      password: randomPassword(),
     });
     await page.getByRole('button', { name: /sign up|create/i }).click();
 

@@ -80,10 +80,10 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 
 # Test User Credentials (created automatically in test DB)
-TEST_USER_EMAIL=test@crumbcompass.com
-TEST_USER_PASSWORD=REDACTED-test-password
+TEST_USER_EMAIL=e2e-user@example.com
+TEST_USER_PASSWORD=choose-your-own
 TEST_ADMIN_EMAIL=e2e-admin@example.com
-TEST_ADMIN_PASSWORD=REDACTED-test-password
+TEST_ADMIN_PASSWORD=choose-your-own
 
 # Database (for setup/teardown)
 DATABASE_URL=postgresql://postgres:password@localhost:5432/crumbcompass_test

@@ -147,12 +147,23 @@ jobs:
           cat ../backend.log; exit 1
       - name: create test user and admin
         run: |
+          # Throwaway passwords for this run only; nothing is stored in the repo.
+          E2E_USER_PW="Aa1!$(openssl rand -hex 16)"
+          E2E_ADMIN_PW="Aa1!$(openssl rand -hex 16)"
+          echo "::add-mask::$E2E_USER_PW"
+          echo "::add-mask::$E2E_ADMIN_PW"
+          {
+            echo "TEST_USER_EMAIL=e2e-user@example.com"
+            echo "TEST_ADMIN_EMAIL=e2e-admin@example.com"
+            echo "TEST_USER_PASSWORD=$E2E_USER_PW"
+            echo "TEST_ADMIN_PASSWORD=$E2E_ADMIN_PW"
+          } >> "$GITHUB_ENV"
           register() {
             curl -fsS -X POST "$BACKEND_API_URL/auth/register" -H 'content-type: application/json' \
               -d "{\"email\":\"$1\",\"password\":\"$2\",\"username\":\"$3\"}" > /dev/null
           }
-          register e2e-user@example.com 'REDACTED-test-password' testuser
-          register e2e-admin@example.com 'REDACTED-test-password' testadmin
+          register e2e-user@example.com "$E2E_USER_PW" testuser
+          register e2e-admin@example.com "$E2E_ADMIN_PW" testadmin
           # Admin rights live in the backend's own user table.
           python3 -c "import sqlite3; c = sqlite3.connect('backend/e2e.db'); c.execute(\"update user set is_admin = 1 where email = 'e2e-admin@example.com'\"); c.commit()"
       - name: run auth API tests
