@@ -113,10 +113,10 @@ SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 DATABASE_URL=postgresql://...
 
 # Test User Credentials
-TEST_USER_EMAIL=testuser@crumbcompass.com
-TEST_USER_PASSWORD=TestPassword123!
-TEST_ADMIN_EMAIL=testadmin@crumbcompass.com
-TEST_ADMIN_PASSWORD=AdminPassword123!
+TEST_USER_EMAIL=e2e-user@example.com
+TEST_USER_PASSWORD=choose-your-own
+TEST_ADMIN_EMAIL=e2e-admin@example.com
+TEST_ADMIN_PASSWORD=choose-your-own
 ```
 
 ## Networking

@@ -13,12 +13,14 @@ import re
 import uuid
 from html import unescape
 
+import secrets
+
 import httpx
 import pytest
 
 pytestmark = [pytest.mark.api, pytest.mark.auth]
 
-PASSWORD = "TestPassword123!"
+PASSWORD = "Aa1!" + secrets.token_urlsafe(12)  # random per run
 MAILPIT_URL = os.getenv("MAILPIT_URL", "http://127.0.0.1:54324")
 
 

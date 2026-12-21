@@ -28,12 +28,12 @@ services:
       DATABASE_URL: ${DATABASE_URL}
 
       # Test User Credentials
-      TEST_USER_EMAIL: ${TEST_USER_EMAIL:-testuser@crumbcompass.com}
-      TEST_USER_PASSWORD: ${TEST_USER_PASSWORD:-TestPassword123!}
+      TEST_USER_EMAIL: ${TEST_USER_EMAIL:-e2e-user@example.com}
+      TEST_USER_PASSWORD: ${TEST_USER_PASSWORD:?set TEST_USER_PASSWORD in .env}
       TEST_USER_USERNAME: ${TEST_USER_USERNAME:-testuser}
 
-      TEST_ADMIN_EMAIL: ${TEST_ADMIN_EMAIL:-testadmin@crumbcompass.com}
-      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-AdminPassword123!}
+      TEST_ADMIN_EMAIL: ${TEST_ADMIN_EMAIL:-e2e-admin@example.com}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:?set TEST_ADMIN_PASSWORD in .env}
       TEST_ADMIN_USERNAME: ${TEST_ADMIN_USERNAME:-testadmin}
 
       # Test Configuration

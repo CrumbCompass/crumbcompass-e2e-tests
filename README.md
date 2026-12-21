@@ -80,10 +80,10 @@ SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key
 
 # Test User Credentials (created automatically in test DB)
-TEST_USER_EMAIL=test@crumbcompass.com
-TEST_USER_PASSWORD=TestPassword123!
-TEST_ADMIN_EMAIL=admin@crumbcompass.com
-TEST_ADMIN_PASSWORD=AdminPassword123!
+TEST_USER_EMAIL=e2e-user@example.com
+TEST_USER_PASSWORD=choose-your-own
+TEST_ADMIN_EMAIL=e2e-admin@example.com
+TEST_ADMIN_PASSWORD=choose-your-own
 
 # Database (for setup/teardown)
 DATABASE_URL=postgresql://postgres:password@localhost:5432/crumbcompass_test
@@ -214,7 +214,7 @@ npx supabase@3.7.0 start -x realtime,storage-api,imgproxy,postgrest,postgres-met
 npx supabase@3.7.0 status    # prints the local URL, publishable and secret keys
 ```
 
-Start the backend with `DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false` plus `SUPABASE_URL`, `SUPABASE_KEY` (publishable) and `SUPABASE_SECRET_KEY` (secret) from that output, register `testuser@crumbcompass.com` and `testadmin@crumbcompass.com` (`POST /api/v1/auth/register`), set `is_admin = 1` for the admin in `local.db`, start the web (`npm run dev`), then `pytest tests/api -m auth` and `npx playwright test --project=chromium`. `npx supabase@3.7.0 stop` removes it all. With a Chromium that is already installed, set `PW_CHROMIUM_PATH` to its executable instead of `npx playwright install`.
+Start the backend with `DATABASE_URL=sqlite:///./local.db RATE_LIMIT_ENABLED=false` plus `SUPABASE_URL`, `SUPABASE_KEY` (publishable) and `SUPABASE_SECRET_KEY` (secret) from that output, register `e2e-user@example.com` and `e2e-admin@example.com` (`POST /api/v1/auth/register`), set `is_admin = 1` for the admin in `local.db`, start the web (`npm run dev`), then `pytest tests/api -m auth` and `npx playwright test --project=chromium`. `npx supabase@3.7.0 stop` removes it all. With a Chromium that is already installed, set `PW_CHROMIUM_PATH` to its executable instead of `npx playwright install`.
 
 ## Writing New Tests
 
