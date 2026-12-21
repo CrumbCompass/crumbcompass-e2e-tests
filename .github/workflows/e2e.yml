@@ -89,6 +89,9 @@ jobs:
           cat ../backend.log; exit 1
       - name: run API tests
         run: |
+          # No real accounts exist on this stack (auth answers 503); the fixtures just need a value.
+          export TEST_USER_PASSWORD="Aa1!$(openssl rand -hex 16)"
+          export TEST_ADMIN_PASSWORD="Aa1!$(openssl rand -hex 16)"
           pip install -r requirements.txt
           pytest tests/api -m "not auth" --no-cov -o log_cli=false
       - name: backend log
