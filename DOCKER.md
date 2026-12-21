@@ -114,9 +114,9 @@ DATABASE_URL=postgresql://...
 
 # Test User Credentials
 TEST_USER_EMAIL=e2e-user@example.com
-TEST_USER_PASSWORD=REDACTED-test-password
+TEST_USER_PASSWORD=choose-your-own
 TEST_ADMIN_EMAIL=e2e-admin@example.com
-TEST_ADMIN_PASSWORD=REDACTED-test-password
+TEST_ADMIN_PASSWORD=choose-your-own
 ```
 
 ## Networking

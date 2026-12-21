@@ -120,12 +120,20 @@ async def admin_client(
 # Authentication Fixtures
 # ============================================
 
+def _required_env(name: str) -> str:
+    """Test passwords are never stored in this public repo: set them in the environment."""
+    value = os.getenv(name)
+    if not value:
+        pytest.fail(f"{name} is not set. Put a password of your own in your local .env (see .env.example).")
+    return value
+
+
 @pytest.fixture(scope="session")
 def test_user_credentials() -> dict:
     """Test user credentials from environment"""
     return {
         "email": os.getenv("TEST_USER_EMAIL", "e2e-user@example.com"),
-        "password": os.getenv("TEST_USER_PASSWORD", "REDACTED-test-password"),
+        "password": _required_env("TEST_USER_PASSWORD"),
         "username": os.getenv("TEST_USER_USERNAME", "testuser")
     }
 
@@ -135,7 +143,7 @@ def admin_user_credentials() -> dict:
     """Admin user credentials from environment"""
     return {
         "email": os.getenv("TEST_ADMIN_EMAIL", "e2e-admin@example.com"),
-        "password": os.getenv("TEST_ADMIN_PASSWORD", "REDACTED-test-password"),
+        "password": _required_env("TEST_ADMIN_PASSWORD"),
         "username": os.getenv("TEST_ADMIN_USERNAME", "testadmin")
     }
 
