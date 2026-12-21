@@ -4,6 +4,8 @@ End-to-end tests for CrumbCompass: Pytest + httpx against the backend API (`test
 
 @../crumbcompass-docs/claude/WORKFLOW.md
 
+**Public repo: nothing attack-relevant.** Never put secrets, login details (usernames, login mechanics, lockout limits, code windows), internal IDs (Supabase, Render, Vercel, Cloudflare), the alert topic, database roles or hosts, or any config that maps out how to attack production in a file, commit message, PR or issue. Secret *names* are fine, values never. Details go in the private `crumbcompass-docs`; link to them by name. Full rule: `crumbcompass-docs/claude/WORKFLOW.md`.
+
 ## Never run these against production
 
 The tests sign up users and create bakeries, reviews and products through the API, and the `cleanup_test_data` fixture in `tests/conftest.py` is empty. **Whatever database the backend under test uses keeps that data.**
