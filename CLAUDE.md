@@ -35,7 +35,7 @@ Then **ask a human to confirm** this repo's `.env`: `BACKEND_URL` / `FRONTEND_UR
 
 | Path | Holds |
 |---|---|
-| `tests/api/` | Pytest API tests (`test_auth.py`, `test_account.py` for password and email changes, `test_bakeries.py`) |
+| `tests/api/` | Pytest API tests (`test_auth.py`, `test_account.py` for password and email changes, account deletion and data export, `test_bakeries.py`) |
 | `tests/ui/` | Playwright specs |
 | `tests/performance/` | Load and timing tests |
 | `tests/conftest.py` | Fixtures: clients, test users/tokens, sample data |

@@ -1,5 +1,6 @@
 """
-Account changes with a real Supabase Auth (STATUS H-9, H-11).
+Account changes with a real Supabase Auth (STATUS H-9, H-11), and deleting the
+account and downloading its data (GDPR, crumbcompass-backend#40).
 
 These need the backend logged in through a Supabase Auth, which in CI is the
 throwaway local one (.github/workflows/e2e.yml). The email-change test also
@@ -123,4 +124,55 @@ async def test_own_email_change_after_confirmation_link(api_client: httpx.AsyncC
     assert profile.json()["id"] == user["id"]
     assert profile.json()["email"] == new_email
     assert profile.json().get("pendingEmail") is None
+    assert (await _login(api_client, user["email"])).status_code == 401
+
+
+async def _first_bakery_id(client: httpx.AsyncClient) -> int:
+    return (await client.get("/bakeries/")).json()[0]["id"]
+
+
+@pytest.mark.asyncio
+async def test_download_own_data_and_delete_own_account(api_client: httpx.AsyncClient):
+    """The file holds the profile and the review; after deleting, the login, profile and review are gone."""
+    user = await _register(api_client, "del")
+    bakery_id = await _first_bakery_id(api_client)
+    text = f"Written by someone who leaves {uuid.uuid4().hex[:10]}"
+    review = await api_client.post("/reviews/bakery", headers=_auth(user["token"]), json={
+        "review": text, "overallRating": 7, "bakeryId": bakery_id,
+    })
+    assert review.status_code == 201, review.text
+
+    export = await api_client.get(f"/users/{user['id']}/export", headers=_auth(user["token"]))
+    assert export.status_code == 200, export.text
+    assert export.json()["profile"]["email"] == user["email"]
+    assert [r["review"] for r in export.json()["bakeryReviews"]] == [text]
+
+    url = f"/users/{user['id']}/delete-account"
+    wrong = await api_client.post(url, headers=_auth(user["token"]), json={"current_password": "NotMyPassword123!"})
+    assert wrong.status_code == 400, wrong.text
+    assert (await _login(api_client, user["email"])).status_code == 200, "a wrong password must delete nothing"
+
+    deleted = await api_client.post(url, headers=_auth(user["token"]), json={"current_password": PASSWORD})
+    assert deleted.status_code == 204, deleted.text
+
+    assert (await _login(api_client, user["email"])).status_code == 401
+    assert (await api_client.get("/auth/profile", headers=_auth(user["token"]))).status_code == 404
+    reviews = (await api_client.get(f"/reviews/bakery/bakery/{bakery_id}")).json()
+    assert text not in [r["review"] for r in reviews]
+
+    # Nothing is left at the login provider either: the address is free again.
+    again = await api_client.post("/auth/register", json={
+        "email": user["email"], "password": PASSWORD, "username": f"again{uuid.uuid4().hex[:10]}",
+    })
+    assert again.status_code == 201, again.text
+
+
+@pytest.mark.asyncio
+async def test_admin_delete_also_removes_the_login(
+    api_client: httpx.AsyncClient, admin_client: httpx.AsyncClient
+):
+    """Before, only the profile went, and the next login made a new, empty one."""
+    user = await _register(api_client, "gone")
+    response = await admin_client.delete(f"/users/{user['id']}")
+    assert response.status_code == 204, response.text
     assert (await _login(api_client, user["email"])).status_code == 401
