@@ -4,7 +4,7 @@
 pytest==9.2.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0
-pytest-xdist==3.8.0  # Parallel test execution
+pytest-xdist==3.9.0  # Parallel test execution
 pytest-timeout==2.4.0
 pytest-mock==3.17.0
 
@@ -15,14 +15,14 @@ httpx==0.29.0
 locust==2.48.0
 
 # Utilities
-python-dotenv==1.2.4
-faker==40.69.0  # Generate realistic test data
+python-dotenv==1.2.5
+faker==40.83.0  # Generate realistic test data
 
 # Performance Monitoring
 pytest-benchmark==5.3.1
 
 # Code Coverage
-coverage[toml]==7.18.0
+coverage[toml]==7.18.1
 
 # Reporting
 pytest-html==4.2.0
